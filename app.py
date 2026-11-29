@@ -637,7 +637,7 @@ show_html(
         --ft-ink: #2a3040;
         --ft-muted: #5c6478;
         --ft-line: rgba(56, 62, 78, 0.18);
-        --ft-paper: #b6bac5;
+        --ft-paper: #ffb020;
         --ft-panel: rgba(232, 235, 242, 0.55);
         --ft-orange: #e86a17;
         --ft-yellow: #f0b429;
@@ -675,8 +675,8 @@ show_html(
           url("https://images.pexels.com/photos/2788792/pexels-photo-2788792.jpeg?auto=compress&cs=tinysrgb&w=2400")
           center 35% / cover no-repeat;
         transform: scale(1.1);
-        filter: blur(var(--ft-sky-blur, 14px)) saturate(1.15) brightness(0.95) sepia(0.22) hue-rotate(-12deg);
-        opacity: 0.34;
+        filter: blur(var(--ft-sky-blur, 14px)) saturate(1.7) brightness(1.08) sepia(0.55) hue-rotate(-18deg);
+        opacity: 0.5;
         will-change: filter, opacity;
       }
       .ft-sky-tint {
@@ -685,9 +685,9 @@ show_html(
         z-index: 0;
         pointer-events: none;
         background:
-          linear-gradient(180deg, rgba(182,186,197,0.55) 0%, rgba(182,186,197,0.82) 48%, #b6bac5 100%),
-          radial-gradient(900px 480px at 70% 0%, rgba(255,255,255,0.35), transparent 55%),
-          radial-gradient(700px 420px at 20% 60%, rgba(232,106,23,0.12), transparent 50%);
+          linear-gradient(165deg, rgba(255, 214, 64, 0.72) 0%, rgba(255, 154, 28, 0.62) 46%, rgba(232, 92, 14, 0.78) 100%),
+          radial-gradient(980px 560px at 78% 0%, rgba(255, 236, 90, 0.85), transparent 58%),
+          radial-gradient(820px 520px at 12% 70%, rgba(255, 122, 18, 0.72), transparent 55%);
       }
       ::selection {
         background: #383e4e;
