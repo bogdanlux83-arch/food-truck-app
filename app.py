@@ -28,6 +28,7 @@ def bite_show_html() -> str:
       position: relative;
       width: 100%;
       height: 100%;
+      touch-action: pan-y;
       border-radius: 28px;
       overflow: hidden;
       border: 1px solid rgba(232, 106, 23, 0.28);
@@ -477,15 +478,10 @@ def bite_show_html() -> str:
       const resize = () => {
         w = stage.clientWidth;
         h = stage.clientHeight;
-        const dpr = window.devicePixelRatio || 1;
+        const dpr = Math.min(window.devicePixelRatio || 1, w < 700 ? 1.5 : 2);
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        try {
-          if (window.frameElement) {
-            window.frameElement.style.height = Math.max(420, h) + "px";
-          }
-        } catch (_) {}
       };
       new ResizeObserver(resize).observe(stage);
       resize();
@@ -540,19 +536,22 @@ def bite_show_html() -> str:
         });
       }, { threshold: 0.25 }).observe(stage);
 
-      stage.addEventListener("pointerenter", () => {
+      stage.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
         hover = true;
         stage.classList.add("hot");
         hint.textContent = "Move to orbit";
         burst(14, 0.55);
       });
-      stage.addEventListener("pointerleave", () => {
+      stage.addEventListener("pointerleave", (e) => {
+        if (e.pointerType && e.pointerType !== "mouse") return;
         hover = false;
         stage.classList.remove("hot");
         hint.textContent = "Hover to tilt";
         mx = 0; my = 0;
       });
       stage.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
         const r = stage.getBoundingClientRect();
         mx = ((e.clientX - r.left) / r.width) * 2 - 1;
         my = ((e.clientY - r.top) / r.height) * 2 - 1;
@@ -657,6 +656,12 @@ show_html(
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
         color: var(--ft-ink);
+        max-width: 100%;
+        overflow-x: hidden !important;
+      }
+      [data-testid="stAppViewContainer"],
+      section.main {
+        overflow-x: hidden !important;
       }
 
       .stApp,
@@ -1288,12 +1293,44 @@ show_html(
           transform: none;
         }
       }
+      @media (hover: none) {
+        .ft-section:hover, .ft-lead:hover, .ft-body:hover, .ft-card h3:hover, .ft-card p:hover,
+        .ft-headline-aside:hover, .ft-brand:hover, .ft-sub:hover, .ft-tag:hover, .ft-footer:hover,
+        .ft-points span:hover, .ft-logo:hover, .ft-headline .ft-word > span:hover,
+        .ft-card:hover {
+          transform: none;
+          text-shadow: none;
+          box-shadow: none;
+        }
+      }
       @media (max-width: 800px) {
-        .ft-headline-row { grid-template-columns: 1fr; }
-        .ft-nav, .ft-top .ft-readout { display: none; }
-        .ft-top { grid-template-columns: 1fr; }
-        .ft-hero { min-height: 54vh; border-radius: 26px; }
-        .ft-ghost { opacity: 0.5; font-size: 4rem; }
+        .block-container {
+          padding-left: 0.9rem !important;
+          padding-right: 0.9rem !important;
+        }
+        .ft-headline-row { grid-template-columns: 1fr; gap: 0.75rem; }
+        .ft-nav, .ft-top .ft-readout, .ft-ghost { display: none; }
+        .ft-top { grid-template-columns: 1fr; margin-bottom: 1rem; }
+        .ft-logo { font-size: 1.15rem; }
+        .ft-headline {
+          font-size: clamp(2.35rem, 11vw, 3.3rem);
+          max-width: 100%;
+          letter-spacing: -0.04em;
+        }
+        .ft-headline-aside { max-width: none; }
+        .ft-hero { min-height: 42vh; border-radius: 18px; padding: 1rem; }
+        .ft-hero-glass { padding: 1rem; }
+        .ft-marquee-track span { font-size: 0.68rem; letter-spacing: 0.08em; padding: 0 0.8rem; }
+        [data-testid="stHorizontalBlock"] {
+          flex-direction: column !important;
+          gap: 0.4rem !important;
+        }
+        [data-testid="stColumn"],
+        [data-testid="column"] {
+          width: 100% !important;
+          flex: 1 1 auto !important;
+          min-width: 0 !important;
+        }
       }
     </style>
     """
@@ -1490,8 +1527,13 @@ components.html(
         from { opacity: 0; transform: translateY(28px); filter: blur(6px); }
       }
       @media (max-width: 900px) {
-        .track { grid-template-columns: 1fr; }
-        .bit-inner { min-height: 150px; }
+        .track { grid-template-columns: 1fr; gap: 0.7rem; }
+        .bit-inner { min-height: 132px; padding: 1.15rem 1rem; border-radius: 16px; }
+      }
+      @media (hover: none) {
+        .bit-inner:hover .bit-kicker,
+        .bit-inner:hover .bit-words,
+        .bit-inner:hover .bit-sub { transform: none; }
       }
       @media (prefers-reduced-motion: reduce) {
         .bit:not(.in) .bit-inner { opacity: 1; }
@@ -1527,11 +1569,20 @@ components.html(
       const track = document.getElementById("track");
       const fit = () => {
         try {
-          window.frameElement.style.height = Math.ceil(track.getBoundingClientRect().height) + "px";
+          const h = Math.ceil(track.getBoundingClientRect().height) + 12;
+          const frame = window.frameElement;
+          frame.style.height = h + "px";
+          const box = frame.closest("[data-testid='stCustomComponentV1']") || frame.parentElement;
+          if (box) {
+            box.style.height = h + "px";
+            box.style.minHeight = h + "px";
+          }
         } catch (err) {}
       };
       new ResizeObserver(fit).observe(track);
       fit();
+      window.addEventListener("resize", fit);
+      setTimeout(fit, 250);
 
       const bits = document.querySelectorAll(".bit");
       const io = new IntersectionObserver(
@@ -1575,7 +1626,8 @@ components.html(
         tag();
 
         // Igloo-style scramble on section hover
-        if (!page.__ftScramble) {
+        const canHover = page.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        if (!page.__ftScramble && canHover) {
           const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_/";
           const scrambleEl = (el) => {
             if (el.dataset.scrambling) return;
@@ -1636,7 +1688,7 @@ components.html(
           el.style.opacity = (0.22 + t * 0.18).toFixed(3);
         };
         if (!page.__ftSkyBlur) {
-          ["scroll", "wheel", "touchmove"].forEach((evt) => {
+          ["scroll"].forEach((evt) => {
             page.addEventListener(evt, onScroll, { passive: true });
             doc.addEventListener(evt, onScroll, { passive: true });
           });
@@ -1649,7 +1701,7 @@ components.html(
       }
     </script>
     """,
-    height=260,
+    height=480,
     scrolling=False,
 )
 
